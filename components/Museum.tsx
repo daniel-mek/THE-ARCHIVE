@@ -12,13 +12,14 @@ import { PlasterMaterial } from './SurfaceMaterials';
 import BotanicalPlanters from './BotanicalPlanters';
 import { ArchiveWall } from './MuseumDetails';
 import GalleryArt from './GalleryArt';
+import MusicSculpture from './MusicSculpture';
 import { clamp, dragOffset, wheelDistance, type Exploration } from '../lib/camera-motion';
 
 type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onInspect:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onAbout:()=>void; onFail:()=>void };
 type V3=[number,number,number];
-const blue='#168be8', stone='#dedbcf';
+const stone='#dedbcf';
 function Box({at,size,color=stone,rotation=[0,0,0]}:{at:V3;size:V3;color?:string;rotation?:V3}) {return <mesh position={at} rotation={rotation} castShadow receiveShadow><boxGeometry args={size}/>{[stone,'#a7bc9b','#c7bda5'].includes(color)?<PlasterMaterial color={color}/>:<meshStandardMaterial color={color} roughness={.46} metalness={.12}/>}</mesh>}
-function Sign({at,children,onClick,kind='small',rotation=[0,0,0]}:{at:V3;children:React.ReactNode;onClick?:()=>void;kind?:string;rotation?:V3}){const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame)},[]);if(!ready)return null;return <Html position={at} rotation={rotation} transform scale={kind==='welcome'?.65:kind==='plaque'?.5:kind==='screen'?.52:kind.startsWith('door')?.75:.65} distanceFactor={5} zIndexRange={[50,0]}><>{onClick?<button className={`spatial-sign ${kind}`} onClick={e=>{e.stopPropagation();onClick()}}>{children}</button>:<div className={`spatial-sign ${kind}`}>{children}</div>}</></Html>}
+function Sign({at,children,onClick,kind='small',rotation=[0,0,0]}:{at:V3;children:React.ReactNode;onClick?:()=>void;kind?:string;rotation?:V3}){const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame)},[]);if(!ready)return null;return <Html wrapperClass="spatial-anchor" position={at} rotation={rotation} occlude transform scale={kind==='welcome'?.65:kind.includes('exhibit-caption')?.45:kind==='plaque'?.5:kind==='screen'?.52:kind.startsWith('door')?.75:.65} distanceFactor={5} zIndexRange={[50,0]}><>{onClick?<button className={`spatial-sign ${kind}`} onClick={e=>{e.stopPropagation();onClick()}}>{children}</button>:<div className={`spatial-sign ${kind}`}>{children}</div>}</></Html>}
 function Lamp({at,lit}:{at:V3;lit:boolean}) {
   const target=useMemo(()=>{const o=new THREE.Object3D();o.position.set(0,-5,0);return o},[]);
   return <group position={at}>
@@ -33,7 +34,7 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
   const isJob=side===-1;
   const room=isJob?'jobscout':'systems';
   const active=p.room===room&&arrived;
-  const showDoor=p.room==='entrance'||p.room==='atrium';
+  const showDoor=p.room==='atrium'&&arrived;
   return <group>
     <Box at={[x-2.2,3,-9]} size={[.35,6,11]}/>
     <Box at={[x+2.2,3,-9]} size={[.35,6,11]}/>
@@ -53,16 +54,15 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
         <img className="exhibit-ui-thumb" src="/exhibits/applyos/login.png" alt="ApplyOS sign-in interface"/>
         {active&&<em>ApplyOS · View actual interface ↗</em>}
       </Sign>
-    </group>:<group position={[x,1.6,-10]}>
-      <mesh rotation={[.4,.4,.2]}><icosahedronGeometry args={[1.1,0]}/><meshStandardMaterial color={blue} wireframe emissive={blue} emissiveIntensity={.4}/></mesh>
-      <Box at={[0,-1.1,0]} size={[2,.5,2]} color="#dde7f1"/>
-      {active&&<Sign at={[0,-.3,1.2]} onClick={p.onCapstone}>
-        <small>EXHIBIT 002 / TEAM PROJECT</small><strong>THIS IS MUSIC ↗</strong><span>View original interface</span>
+    </group>:<group position={[x,0,-10]}>
+      <MusicSculpture/>
+      {active&&<Sign at={[0,.43,.72]} onClick={p.onCapstone} kind="small exhibit-caption">
+        <small>02 / MUSIC DISCOVERY</small><strong>THIS IS MUSIC ↗</strong><span>Explore the project & interface</span>
       </Sign>}
     </group>}
     <pointLight position={[x,3,-10]} intensity={3} color={isJob?'#b9f0d9':'#d7c1ff'} distance={9}/>
     <Bench at={[x,0,-12.4]}/>
-    {active&&<Sign at={[x-1,.95,-6.7]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
+    {active&&<Sign at={[x+1.25,.72,-7.4]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
   </group>;
 }
 function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>{p.onNavigate('workbench');p.onProject()}} onSystems={()=>{p.onNavigate('workbench');p.onCapstone()}} onExperiments={p.onInspect}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><Bench at={[-5.7,0,2.5]}/><Bench at={[5.7,0,2.5]}/>
@@ -73,7 +73,7 @@ function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoo
   <Sign at={[3.4,2.05,-1.59]} onClick={p.onDirectory} kind="plaque"><small>Visitor services</small><strong>Find your way ↗</strong><span>Directory · Direct access · Motion</span></Sign>
   <Sign at={[-3.4,2.05,-1.59]} onClick={p.onAbout} kind="plaque"><small>Behind the collection</small><strong>Daniel Mekhail ↗</strong><span>Software / Systems / Curiosity</span></Sign>
 </>}
-{p.room==='entrance'&&<Sign at={[0,2.5,3.8]} onClick={()=>p.onNavigate('atrium')} kind="welcome"><small>Daniel Mekhail · Digital museum</small><strong>The Archive<span className="welcome-period">.</span></strong><p>Step inside. Follow your curiosity.</p><em>Enter the collection ↗</em><span className="instructions">Drag to look around · Scroll to move closer</span></Sign>}{p.room==='atrium'&&arrived&&<Sign at={[-1,.8,4]} onClick={()=>p.onNavigate('entrance')} kind="return"><span>← Entrance</span></Sign>}
+{p.room==='entrance'&&<Sign at={[0,2.45,3.8]} onClick={()=>p.onNavigate('atrium')} kind="welcome"><small>Daniel Mekhail · Digital museum</small><strong>The Archive<span className="welcome-period">.</span></strong><p>Step inside. Follow your curiosity.</p><em>Enter the collection ↗</em><span className="instructions">Drag to look around · Scroll to move closer</span></Sign>}{p.room==='atrium'&&arrived&&<Sign at={[-1,.8,4]} onClick={()=>p.onNavigate('entrance')} kind="return"><span>← Entrance</span></Sign>}
 {p.room==='workbench'&&arrived&&<Sign at={[0,.86,.28]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
 {/* Warm metal inlays lead from the atrium into each gallery. */}
 {[-1,1].map(side=><group key={side}><Box at={[side*4,.025,-3.5]} size={[3,.012,.025]} color="#a49b76"/><Box at={[side*5.5,.025,-5.5]} size={[.025,.012,4]} color="#a49b76"/></group>)}
@@ -85,7 +85,7 @@ export default function Museum(p:Props) {
   useEffect(()=>{explore.current={yaw:0,pitch:0,dolly:0,dragging:false};drag.current=null;setDragging(false)},[p.room]);
   useEffect(()=>()=>{document.body.style.cursor='auto'},[]);
   const endDrag=()=>{drag.current=null;explore.current.dragging=false;setDragging(false)};
-  return <div className={`museum-canvas ${dragging?'dragging':''}`}
+  return <div className={`museum-canvas ${dragging?'dragging':''} ${p.reduced?'reduced-motion':''}`}
     onPointerDown={e=>{
       if((e.target as HTMLElement).tagName!=='CANVAS'||!e.isPrimary||e.button!==0)return;
       drag.current={x:e.clientX,y:e.clientY,id:e.pointerId};

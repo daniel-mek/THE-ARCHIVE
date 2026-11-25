@@ -32,14 +32,15 @@ export default function CameraRig({ room, reduced, explore, onSettledChange }: {
 
   useFrame(({ camera, pointer, size }, elapsed) => {
     const dt = Math.min(elapsed, .05);
-    const narrow = size.width < 650;
+    const narrow = size.width < 650 || size.width / size.height < 1.25;
     const key = `${room}:${narrow}`;
     if (rig.key !== key) {
       onSettledChange?.(null);
+      rig.announcedKey = ''; // A cancelled route may return to the last settled room.
       const view = views[room] || views.atrium;
       rig.destination.set(...view.position);
       rig.target.set(...view.look);
-      if (narrow) rig.destination.z += 3.2;
+      if (narrow && room !== 'jobscout' && room !== 'systems') rig.destination.z += 3.2;
       rig.matrix.lookAt(rig.destination, rig.target, UP);
       rig.toRotation.setFromRotationMatrix(rig.matrix);
       // Retarget from the visible camera, including drag/dolly, without a position snap.
