@@ -12,7 +12,6 @@ import { PlasterMaterial } from './SurfaceMaterials';
 import BotanicalPlanters from './BotanicalPlanters';
 import { ArchiveWall } from './MuseumDetails';
 import GalleryArt from './GalleryArt';
-import MusicSculpture from './MusicSculpture';
 import { clamp, dragOffset, wheelDistance, type Exploration } from '../lib/camera-motion';
 
 type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onInspect:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onAbout:()=>void; onFail:()=>void };
@@ -46,20 +45,15 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
       <small>{isJob?'01 · Software & product':'02 · Systems & experiments'}</small>
       <strong>{isJob?'ApplyOS':'THIS IS MUSIC'} <span>↗</span></strong>
     </Sign>}
-    {isJob?<group position={[x,1.3,-9.7]} onClick={e=>{if(e.delta<6){if(active)p.onProject();else p.onNavigate(room)}}}>
+    <group position={[x,1.3,-9.7]} onClick={e=>{if(e.delta<6){if(active){if(isJob)p.onProject();else p.onCapstone()}else p.onNavigate(room)}}}>
       <Box at={[0,-.8,0]} size={[2.8,.9,1.4]} color="#e3ebf4"/>
-      <Box at={[0,.75,0]} size={[3.2,2.1,.15]} color="#56657a"/>
+      <Box at={[0,.75,0]} size={[3.2,2.1,.15]} color={isJob?'#56657a':'#635d78'}/>
       <Box at={[0,-.2,.25]} size={[.2,.5,.3]} color="#a7b5c8"/>
-      <Sign at={[0,.75,.1]} onClick={active?p.onProject:undefined} kind="screen">
-        <img className="exhibit-ui-thumb" src="/exhibits/applyos/login.png" alt="ApplyOS sign-in interface"/>
-        {active&&<em>ApplyOS · View actual interface ↗</em>}
+      <Sign at={[0,.75,.1]} onClick={active?(isJob?p.onProject:p.onCapstone):()=>p.onNavigate(room)} kind="screen">
+        <img className="exhibit-ui-thumb" src={isJob?'/exhibits/applyos/login.png':'/exhibits/music/home-preview.jpg'} alt={isJob?'ApplyOS sign-in interface':'THIS IS MUSIC home interface — read-only project preview'}/>
+        {active&&<em>{isJob?'ApplyOS':'THIS IS MUSIC'} · View actual interface ↗</em>}
       </Sign>
-    </group>:<group position={[x,0,-10]}>
-      <MusicSculpture/>
-      {active&&<Sign at={[0,.43,.72]} onClick={p.onCapstone} kind="small exhibit-caption">
-        <small>02 / MUSIC DISCOVERY</small><strong>THIS IS MUSIC ↗</strong><span>Explore the project & interface</span>
-      </Sign>}
-    </group>}
+    </group>
     <pointLight position={[x,3,-10]} intensity={3} color={isJob?'#b9f0d9':'#d7c1ff'} distance={9}/>
     <Bench at={[x,0,-12.4]}/>
     {active&&<Sign at={[x+1.25,.72,-7.4]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
