@@ -65,10 +65,12 @@ function SafetyGallery({p,arrived}:{p:Props;arrived:boolean}) {
   return <group>
     <RoundedBox args={[5.3,.85,1.25]} radius={.035} position={[0,.45,-13.25]} castShadow receiveShadow><PlasterMaterial color="#cbc7b9"/></RoundedBox>
     <Box at={[0,.9,-13.25]} size={[5.4,.055,1.3]} color="#80785f"/>
+    {active&&<>
     <RoundedBox args={[1.65,3.4,.15]} radius={.12} position={[-1.25,2.65,-13.2]} castShadow receiveShadow><meshStandardMaterial color="#343b43" metalness={.55} roughness={.38}/></RoundedBox>
-    <Sign at={[-1.25,2.65,-13.1]} kind="phone" onClick={active?p.onSafety:()=>p.onNavigate('safety')}>
+    <Sign at={[-1.25,2.65,-13.1]} kind="phone" onClick={p.onSafety}>
       <img src="/exhibits/safety/home.png" alt="SafetyLocator original mobile app preview"/>
     </Sign>
+    </>}
     {p.room==='atrium'&&arrived&&<Sign at={[1.25,3.3,-12.6]} kind="door safety-door" onClick={()=>p.onNavigate('safety')}><small>03 · Senior capstone</small><strong>SafetyLocator <span>↗</span></strong></Sign>}
     {active&&<>
       <Sign at={[1.25,2.7,-12.6]} kind="small safety-caption" onClick={p.onSafety}><small>03 / NJIT SENIOR CAPSTONE</small><strong>SafetyLocator ↗</strong><span>Mobile safety · Quality assurance</span><em>Explore the project</em></Sign>
