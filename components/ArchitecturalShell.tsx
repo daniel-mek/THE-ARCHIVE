@@ -39,7 +39,7 @@ function StoneFloor() {
       <meshStandardMaterial color="#b7ae9c" roughness={1} />
     </mesh>
     <mesh geometry={geometry} receiveShadow>
-      <LimestoneMaterial color="#ddd3bd" scale={.42} bumpScale={.025} roughness={.48} vertexColors />
+      <LimestoneMaterial color="#e1d7c1" scale={.42} bumpScale={.014} roughness={.58} vertexColors />
     </mesh>
   </>;
 }

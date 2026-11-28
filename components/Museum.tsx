@@ -1,7 +1,7 @@
 'use client';
 import { Canvas } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import CameraRig from './CameraRig';
 import Workbench from './Workbench';
@@ -14,6 +14,8 @@ import { ArchiveWall } from './MuseumDetails';
 import GalleryArt from './GalleryArt';
 import GalleryInterior from './GalleryInterior';
 import AtriumCanopy from './AtriumCanopy';
+import GallerySeating from './GallerySeating';
+import { PendantHalo, TrackSpot } from './GalleryLighting';
 import { clamp, dragOffset, wheelDistance, type Exploration } from '../lib/camera-motion';
 
 type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onSafety:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onAbout:()=>void; onFail:()=>void };
@@ -21,15 +23,6 @@ type V3=[number,number,number];
 const stone='#dedbcf';
 function Box({at,size,color=stone,rotation=[0,0,0]}:{at:V3;size:V3;color?:string;rotation?:V3}) {return <mesh position={at} rotation={rotation} castShadow receiveShadow><boxGeometry args={size}/>{[stone,'#a7bc9b','#c7bda5'].includes(color)?<PlasterMaterial color={color}/>:<meshStandardMaterial color={color} roughness={.46} metalness={.12}/>}</mesh>}
 function Sign({at,children,onClick,kind='small',rotation=[0,0,0]}:{at:V3;children:React.ReactNode;onClick?:()=>void;kind?:string;rotation?:V3}){const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame)},[]);if(!ready)return null;return <Html wrapperClass="spatial-anchor" position={at} rotation={rotation} occlude transform scale={kind==='welcome'?.65:kind.includes('exhibit-caption')?.45:kind==='plaque'?.5:kind==='phone'?.5:kind==='screen'?.52:kind.startsWith('door')?.75:.65} distanceFactor={5} zIndexRange={[50,0]}><>{onClick?<button className={`spatial-sign ${kind}`} onClick={e=>{e.stopPropagation();onClick()}}>{children}</button>:<div className={`spatial-sign ${kind}`}>{children}</div>}</></Html>}
-function Lamp({at,lit}:{at:V3;lit:boolean}) {
-  const target=useMemo(()=>{const o=new THREE.Object3D();o.position.set(0,-5,0);return o},[]);
-  return <group position={at}>
-    <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.12,.14,.28,16]}/><meshStandardMaterial color="#8e9eb2" metalness={.65} roughness={.3}/></mesh>
-    <mesh position={[0,0,.145]}><circleGeometry args={[.1,16]}/><meshStandardMaterial color="#ffe2a5" emissive="#ffe2a5" emissiveIntensity={1.5}/></mesh>
-    {lit&&<><primitive object={target}/><spotLight position={[0,-.2,0]} target={target} angle={.7} penumbra={1} intensity={3} distance={11} color="#ffe2a5"/></>}
-  </group>;
-}
-function Bench({at,rotation=0}:{at:V3;rotation?:number}){return <group position={at} rotation={[0,rotation,0]}><RoundedBox args={[3,.2,.8]} radius={.06} position={[0,.65,0]} castShadow receiveShadow><meshStandardMaterial color="#476d66" roughness={.8}/></RoundedBox>{[-1.1,1.1].map(x=><Box key={x} at={[x,.3,0]} size={[.12,.6,.6]} color="#424d43"/>)}{[-.22,0,.22].map(z=><Box key={z} at={[0,.76,z]} size={[2.9,.015,.012]} color="#31504a"/>)}</group>}
 function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
   const x=side*6;
   const isJob=side===-1;
@@ -62,7 +55,7 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
       </Sign>
     </group>
     <pointLight position={[x,3,-10]} intensity={3} color={isJob?'#b9f0d9':'#d7c1ff'} distance={9}/>
-    <Bench at={[x,0,-12.4]}/>
+    <GallerySeating at={[x,0,-12.4]}/>
     {active&&<Sign at={[x-.65,1,-8.2]} kind={`exhibit-caption ${isJob?'applyos-caption':'music-caption'}`} onClick={isJob?p.onProject:p.onCapstone}>
       <small>{isJob?'01 / SOFTWARE & PRODUCT':'02 / DISTRIBUTED SYSTEMS'}</small>
       <strong>{isJob?'ApplyOS':'THIS IS MUSIC'} ↗</strong>
@@ -90,9 +83,9 @@ function SafetyGallery({p,arrived}:{p:Props;arrived:boolean}) {
     </>}
   </group>;
 }
-function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><AtriumCanopy/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>p.onNavigate('jobscout')} onSystems={()=>p.onNavigate('systems')} onSafety={()=>p.onNavigate('safety')}/><SafetyGallery p={p} arrived={arrived}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><Bench at={[-5.7,0,2.5]}/><Bench at={[5.7,0,2.5]}/>
+function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><AtriumCanopy/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>p.onNavigate('jobscout')} onSystems={()=>p.onNavigate('systems')} onSafety={()=>p.onNavigate('safety')}/><SafetyGallery p={p} arrived={arrived}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><GallerySeating at={[-5.7,0,2.5]}/><GallerySeating at={[5.7,0,2.5]}/>
 {/* Suspended halo, mezzanine rails and gallery track lighting. */}
-<group position={[0,4.9,-2]}><mesh rotation={[Math.PI/2,0,0]} castShadow><torusGeometry args={[2.55,.045,12,128]}/><meshStandardMaterial color="#77694f" metalness={.75} roughness={.3}/></mesh><mesh position={[0,-.035,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[2.55,.012,8,128]}/><meshStandardMaterial color="#fff0d1" emissive="#ffdfac" emissiveIntensity={1.2}/></mesh></group>{[-2.1,2.1].map(x=><Box key={x} at={[x,5.5,-2]} size={[.018,1.2,.018]} color="#a2b3c8"/>)}{[-8.8,8.8].map(x=><group key={x}><Box at={[x,3.8,-8.5]} size={[1.6,.2,12]} color="#a9a99b"/><Box at={[x,4.7,-8.5]} size={[.035,.035,12]} color="#48554c"/>{[-13,-10,-7,-4].map(z=><Box key={z} at={[x,4.25,z]} size={[.035,.9,.035]} color="#48554c"/>)}</group>)}{[-6,0,6].map(x=><group key={x}><Box at={[x,5.5,-6]} size={[.06,.08,12]} color="#39443f"/>{[-10,-5,0].map(z=><Lamp key={z} at={[x,5.35,z]} lit={z===-5}/>)}</group>)}
+<PendantHalo/>{[-8.8,8.8].map(x=><group key={x}><Box at={[x,3.8,-8.5]} size={[1.6,.2,12]} color="#a9a99b"/><Box at={[x,4.7,-8.5]} size={[.035,.035,12]} color="#48554c"/>{[-13,-10,-7,-4].map(z=><Box key={z} at={[x,4.25,z]} size={[.035,.9,.035]} color="#48554c"/>)}</group>)}{[-6,0,6].map(x=><group key={x}><Box at={[x,5.5,-6]} size={[.06,.08,12]} color="#39443f"/>{[-10,-5,0].map(z=><TrackSpot key={z} at={[x,5.35,z]} lit={z===-5}/>)}</group>)}
 {/* Column-mounted information plaques leave the seating and circulation clear. */}
 {p.room==='atrium'&&arrived&&<>
   <Sign at={[3.4,2.05,-1.59]} onClick={p.onDirectory} kind="plaque"><small>Visitor services</small><strong>Find your way ↗</strong><span>Directory · Direct access · Motion</span></Sign>
