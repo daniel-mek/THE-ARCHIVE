@@ -86,13 +86,12 @@ function makeOakStaves() {
 }
 
 function Artifact({kind,at,label,onSelect,reduced,showLabel}:{kind:number;at:[number,number,number];label:string;onSelect:()=>void;reduced:boolean;showLabel:boolean}) {
-  const group=useRef<THREE.Group>(null), rotor=useRef<THREE.Group>(null);
+  const group=useRef<THREE.Group>(null);
   const [hover,setHover]=useState(false);
   const [ready,setReady]=useState(false);
   useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame)},[]);
   useFrame((_,dt)=>{
     if(group.current)group.current.position.y=reduced?(hover?.22:0):THREE.MathUtils.damp(group.current.position.y,hover?.22:0,12,Math.min(dt,.05));
-    if(rotor.current&&!reduced)rotor.current.rotation.y+=Math.min(dt,.05)*.28;
   });
   return <group position={at}>
     <group ref={group} onPointerOver={e=>{e.stopPropagation();setHover(true)}} onPointerOut={()=>setHover(false)} onClick={e=>{e.stopPropagation();if(e.delta<6)onSelect()}}>
@@ -104,13 +103,20 @@ function Artifact({kind,at,label,onSelect,reduced,showLabel}:{kind:number;at:[nu
         {[0,1,2].map(i=><RoundedBox key={i} args={[.27,.32,.015]} radius={.015} position={[(i-1)*.32,.53,.066]}><meshStandardMaterial color={['#368f79','#aed9c6','#d8eade'][i]}/></RoundedBox>)}
         <RoundedBox args={[.72,.035,.44]} radius={.015} position={[0,.02,.06]} castShadow><meshStandardMaterial color="#b2b9af" metalness={.6} roughness={.42}/></RoundedBox>
         <mesh position={[0,.18,-.05]} castShadow><boxGeometry args={[.08,.33,.06]}/><meshStandardMaterial color="#b2b9af" metalness={.6} roughness={.42}/></mesh>
-      </group>:kind===1?<group rotation={[0,-.2,0]}>
-        {[[0,.16,0],[-.31,.48,0],[.31,.48,0],[0,.8,0]].map((v,i)=><RoundedBox key={i} position={v as [number,number,number]} args={[.27,.27,.27]} radius={.04} castShadow><meshPhysicalMaterial color={i===3?'#8663dd':'#c8b9eb'} metalness={.15} roughness={.42} clearcoat={.2}/></RoundedBox>)}
-        <mesh position={[0,.48,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.022,.022,.65,12]}/><meshStandardMaterial color="#6c8cae"/></mesh>
-        <mesh position={[0,.48,0]}><cylinderGeometry args={[.022,.022,.65,12]}/><meshStandardMaterial color="#6c8cae"/></mesh>
-      </group>:<group ref={rotor} position={[0,.48,0]}>
-        {[0,1,2].map(i=><mesh key={i} rotation={[i*.9,i*.5,.4]} castShadow><torusGeometry args={[.34,.038,16,64]}/><meshPhysicalMaterial color={i===1?'#c89452':'#dec49a'} metalness={.55} roughness={.36} clearcoat={.2}/></mesh>)}
-        <mesh><sphereGeometry args={[.11,20,16]}/><meshStandardMaterial color="#e7f3ff" emissive="#8ec7ff" emissiveIntensity={.5}/></mesh>
+      </group>:kind===1?<group rotation={[0,-.15,0]}>
+        <RoundedBox args={[1.08,.08,.58]} radius={.035} position={[0,.04,0]} castShadow receiveShadow><meshStandardMaterial color="#3d3548" metalness={.45} roughness={.48}/></RoundedBox>
+        {[.24,.44,.68,.85,.61,.4,.22].map((height,i)=><group key={i} position={[(i-3)*.13,.08,0]}>
+          <RoundedBox args={[.075,height,.12]} radius={.026} position={[0,height/2,0]} castShadow><meshPhysicalMaterial color={['#c4b9d4','#b2a0cb','#9b85bd','#8064aa','#9b85bd','#b2a0cb','#c4b9d4'][i]} metalness={.25} roughness={.32} clearcoat={.35}/></RoundedBox>
+          <mesh position={[0,.012,.17]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.021,12]}/><meshStandardMaterial color="#ceb9ef" emissive="#b295d5" emissiveIntensity={.35}/></mesh>
+        </group>)}
+      </group>:<group rotation={[0,-.2,0]}>
+        <mesh position={[0,.045,0]} castShadow receiveShadow><cylinderGeometry args={[.37,.4,.09,48]}/><meshStandardMaterial color="#668b87" metalness={.45} roughness={.4}/></mesh>
+        <group position={[0,.61,0]}>
+          <mesh castShadow><torusGeometry args={[.26,.07,16,64]}/><meshPhysicalMaterial color="#548c91" metalness={.5} roughness={.28} clearcoat={.3}/></mesh>
+          <mesh position={[0,-.3,0]} rotation={[0,0,Math.PI]} castShadow><coneGeometry args={[.19,.34,3]}/><meshStandardMaterial color="#548c91" metalness={.5} roughness={.3}/></mesh>
+          <mesh position={[0,0,.025]}><sphereGeometry args={[.105,24,16]}/><meshPhysicalMaterial color="#d7ebe3" metalness={.15} roughness={.22} clearcoat={.4}/></mesh>
+        </group>
+        <mesh position={[0,.102,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.3,.008,8,48]}/><meshStandardMaterial color="#c7d6c7" metalness={.7} roughness={.34}/></mesh>
       </group>}
     </group>
     {ready&&showLabel&&<Html wrapperClass="spatial-anchor" position={[0,.04,.65]} transform rotation={[-.35,0,0]} scale={.38} distanceFactor={5} zIndexRange={[50,0]}>
