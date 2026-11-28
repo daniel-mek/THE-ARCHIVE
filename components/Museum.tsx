@@ -18,7 +18,7 @@ import GallerySeating from './GallerySeating';
 import { PendantHalo, TrackSpot } from './GalleryLighting';
 import { clamp, dragOffset, wheelDistance, type Exploration } from '../lib/camera-motion';
 
-type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onSafety:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onAbout:()=>void; onFail:()=>void };
+type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onSafety:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onFail:()=>void };
 type V3=[number,number,number];
 const stone='#dedbcf';
 function Box({at,size,color=stone,rotation=[0,0,0]}:{at:V3;size:V3;color?:string;rotation?:V3}) {return <mesh position={at} rotation={rotation} castShadow receiveShadow><boxGeometry args={size}/>{[stone,'#a7bc9b','#c7bda5'].includes(color)?<PlasterMaterial color={color}/>:<meshStandardMaterial color={color} roughness={.46} metalness={.12}/>}</mesh>}
@@ -43,17 +43,16 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
       <small>{isJob?'01 · Software & product':'02 · Music & systems'}</small>
       <strong>{isJob?'ApplyOS':'THIS IS MUSIC'} <span>↗</span></strong>
     </Sign>}
-    <group position={[x,1.3,-9.7]} onClick={e=>{if(e.delta<6){if(active){if(isJob)p.onProject();else p.onCapstone()}else p.onNavigate(room)}}}>
+    {(isJob||active)&&<group position={[x,1.3,-9.7]} onClick={e=>{if(e.delta<6){if(active){if(isJob)p.onProject();else p.onCapstone()}else p.onNavigate(room)}}}>
       <RoundedBox args={[2.8,.85,1.35]} radius={.04} position={[0,-.78,0]} castShadow receiveShadow><LimestoneMaterial color="#d8d2c0" roughness={.65} scale={1.5}/></RoundedBox>
       <Box at={[0,-1.22,0]} size={[2.5,.08,1.1]} color="#485247"/>
       <mesh position={[0,-.34,0]} castShadow><boxGeometry args={[2.85,.035,1.4]}/><MetalMaterial color="#9e9c89" metalness={.55}/></mesh>
       <RoundedBox args={[2.88,1.78,.12]} radius={.04} position={[0,.75,0]} castShadow receiveShadow><MetalMaterial color="#4a5651" roughness={.35} metalness={.6}/></RoundedBox>
       <Box at={[0,-.2,.25]} size={[.2,.5,.3]} color="#a7b5c8"/>
-      <Sign at={[0,.75,.1]} onClick={active?(isJob?p.onProject:p.onCapstone):()=>p.onNavigate(room)} kind="screen">
+      {(isJob||active)&&<Sign at={[0,.75,.1]} onClick={active?(isJob?p.onProject:p.onCapstone):()=>p.onNavigate(room)} kind="screen">
         <img className="exhibit-ui-thumb" src={isJob?'/exhibits/applyos/login.png':'/exhibits/music/home-preview.jpg'} alt={isJob?'ApplyOS sign-in interface':'THIS IS MUSIC home interface — read-only project preview'}/>
-
-      </Sign>
-    </group>
+      </Sign>}
+    </group>}
     <pointLight position={[x,3,-10]} intensity={3} color={isJob?'#b9f0d9':'#d7c1ff'} distance={9}/>
     <GallerySeating at={[x,0,-12.4]}/>
     {active&&<Sign at={[x-.65,1,-8.2]} kind={`exhibit-caption ${isJob?'applyos-caption':'music-caption'}`} onClick={isJob?p.onProject:p.onCapstone}>
@@ -89,7 +88,6 @@ function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoo
 {/* Column-mounted information plaques leave the seating and circulation clear. */}
 {p.room==='atrium'&&arrived&&<>
   <Sign at={[3.4,2.05,-1.59]} onClick={p.onDirectory} kind="plaque"><small>Visitor services</small><strong>Find your way ↗</strong><span>Directory · Direct access · Motion</span></Sign>
-  <Sign at={[-3.4,2.05,-1.59]} onClick={p.onAbout} kind="plaque"><small>Behind the collection</small><strong>Daniel Mekhail ↗</strong><span>Software / Systems / Curiosity</span></Sign>
 </>}
 {p.room==='entrance'&&<Sign at={[0,2.45,3.8]} onClick={()=>p.onNavigate('atrium')} kind="welcome"><small>Daniel Mekhail · Digital museum</small><strong>The Archive<span className="welcome-period">.</span></strong><p>Step inside. Follow your curiosity.</p><em>Enter the collection ↗</em><span className="instructions">Drag to look around · Scroll to move closer</span></Sign>}{p.room==='atrium'&&arrived&&<Sign at={[-1,.8,4]} onClick={()=>p.onNavigate('entrance')} kind="return"><span>← Entrance</span></Sign>}
 {p.room==='workbench'&&arrived&&<Sign at={[0,.86,.28]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}

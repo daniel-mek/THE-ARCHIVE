@@ -198,3 +198,12 @@ dialog:has(.theme-applyos),dialog:has(.theme-music) { background:#fafaf4 }
  .direct .brand { font-size:18px }
  .direct .brand span { font-size:7px;letter-spacing:.7px }
 }
+
+/* Contextual author access stays clear of the 3D exhibits and circulation. */
+.museum-about { position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:60;display:grid;gap:6px;text-align:left;padding:14px 18px;min-width:180px;border:1px solid #d5ddce;border-radius:7px;background:#f7f6edf2;color:#35463b;box-shadow:0 4px 18px #233d2b16;backdrop-filter:blur(10px);transition:background .18s,box-shadow .18s }
+.museum-about>span { font-size:9px;letter-spacing:.06em;color:#6c7e6e }
+.museum-about strong { font-size:15px;font-weight:500;letter-spacing:-.3px }
+.museum-about strong span { margin-left:18px;color:#567d65 }
+.museum-about:hover { color:#2f694f;background:#fffff5;box-shadow:0 5px 22px #233d2b25 }
+@media(max-width:600px) { .museum-about { right:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 14px;min-width:160px }.museum-about strong { font-size:14px } }
+@media(prefers-reduced-motion:reduce) { .museum-about { transition:none } }
