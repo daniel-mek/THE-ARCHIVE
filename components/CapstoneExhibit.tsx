@@ -1,9 +1,9 @@
 import ProjectUI from './ProjectUI';
 const repository = 'https://github.com/IT490-104SP26/Capstone-Group-03';
-export default function CapstoneExhibit({onReturn}:{onReturn:()=>void}) {
+export default function CapstoneExhibit({onReturn,titleId="panel-title"}:{onReturn?:()=>void;titleId?:string}) {
   return <>
     <p className="eyebrow">EXHIBIT 002 / DISTRIBUTED SYSTEMS · TEAM CAPSTONE</p>
-    <h2 id="panel-title">THIS IS MUSIC.</h2>
+    <h2 id={titleId}>THIS IS MUSIC.</h2>
     <p className="large-copy">Discover music. Explore the system behind it.</p>
     <ProjectUI project="music"/>
     <p>A team capstone for music discovery and personal collections. The supplied source includes account registration and login, song and album search, liked-song request flows, and interfaces for playlists, listening history, and profiles.</p>
@@ -14,6 +14,6 @@ export default function CapstoneExhibit({onReturn}:{onReturn:()=>void}) {
     <div className="notice">Based on source review of the supplied archive (snapshot 86bfcb9). The distributed application was not run during this review; deployment status, performance, and user outcomes are unverified.</div>
     <a className="primary" href={repository} target="_blank" rel="noopener noreferrer">Explore the source on GitHub ↗</a>
     <p className="source-note">Source references: frontend/app.py, frontend/fe_producer.py, Backend-FE/search_worker.py, database/init_db.sql, and the playlist and profile templates. The setup README references PHP/Apache, while the supplied application implementation uses Python.</p>
-    <button className="text-button" onClick={onReturn}>← Return to the workbench</button>
+    {onReturn&&<button className="text-button" onClick={onReturn}>← Return to the workbench</button>}
   </>;
 }

@@ -1,7 +1,7 @@
-export default function SafetyExhibit({ onReturn }: { onReturn: () => void }) {
+export default function SafetyExhibit({ onReturn, titleId="panel-title" }: { onReturn?: () => void; titleId?: string }) {
   return <>
     <p className="eyebrow">EXHIBIT 003 / SENIOR CAPSTONE · NJIT · SPRING 2026</p>
-    <h2 id="panel-title">SafetyLocator.</h2>
+    <h2 id={titleId}>SafetyLocator.</h2>
     <p className="large-copy">Personal safety, connected to community.</p>
     <div className="safety-study">
       <figure>
@@ -20,6 +20,6 @@ export default function SafetyExhibit({ onReturn }: { onReturn: () => void }) {
     <section className="case-section"><h3>03 / Mobile-first development</h3><p>The repository includes a React Native / Expo client, Expo Router navigation, and Expo Location integration. Its Express API exposes routes for location, circles, safety timers, alerts, and community features; the backend package uses PostgreSQL through the pg client.</p></section>
     <p className="source-note">Based on the daniel-mek/SafetyLocator repository, the team’s capstone documentation, and the original app screenshot. Daniel’s role is attributed to the capstone report. This exhibit does not run the safety service; alert delivery, deployment status, and safety outcomes have not been independently verified.</p>
     <a className="text-button" href="https://github.com/daniel-mek/SafetyLocator" target="_blank" rel="noreferrer">View project repository ↗</a>
-    <br/><button className="text-button" onClick={onReturn}>← Return to the atrium</button>
+    {onReturn&&<><br/><button className="text-button" onClick={onReturn}>← Return to the atrium</button></>}
   </>;
 }

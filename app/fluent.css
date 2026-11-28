@@ -207,3 +207,11 @@ dialog:has(.theme-applyos),dialog:has(.theme-music) { background:#fafaf4 }
 .museum-about:hover { color:#2f694f;background:#fffff5;box-shadow:0 5px 22px #233d2b25 }
 @media(max-width:600px) { .museum-about { right:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 14px;min-width:160px }.museum-about strong { font-size:14px } }
 @media(prefers-reduced-motion:reduce) { .museum-about { transition:none } }
+
+/* A quiet, always-available shortcut out of the immersive tour. */
+.museum-overview { position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));z-index:60;display:grid;gap:6px;padding:14px 18px;border:1px solid #d5ddce;border-radius:7px;background:#f7f6edf2;color:#35463b;box-shadow:0 4px 18px #233d2b16;backdrop-filter:blur(10px);transition:background .18s,box-shadow .18s }
+.museum-overview>span { font-size:9px;letter-spacing:.06em;color:#6c7e6e }.museum-overview strong { font-size:15px;font-weight:500;letter-spacing:-.3px }.museum-overview strong span { margin-left:18px;color:#567d65 }
+.museum-overview:hover { color:#2f694f;background:#fffff5;box-shadow:0 5px 22px #233d2b25 }
+@media(max-width:600px) { .museum-overview { left:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 14px }.museum-overview strong { font-size:14px }.museum-overview strong span { margin-left:8px } }
+@media(max-width:380px) { .museum-overview,.museum-about { padding:11px 10px;min-width:0 }.museum-overview strong,.museum-about strong { font-size:12px }.museum-about strong span { margin-left:8px }.museum-overview>span,.museum-about>span { font-size:8px } }
+@media(prefers-reduced-motion:reduce) { .museum-overview { transition:none } }
