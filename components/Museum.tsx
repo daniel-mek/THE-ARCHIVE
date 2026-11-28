@@ -12,13 +12,14 @@ import { PlasterMaterial } from './SurfaceMaterials';
 import BotanicalPlanters from './BotanicalPlanters';
 import { ArchiveWall } from './MuseumDetails';
 import GalleryArt from './GalleryArt';
+import AtriumCanopy from './AtriumCanopy';
 import { clamp, dragOffset, wheelDistance, type Exploration } from '../lib/camera-motion';
 
-type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onInspect:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onAbout:()=>void; onFail:()=>void };
+type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onSafety:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onAbout:()=>void; onFail:()=>void };
 type V3=[number,number,number];
 const stone='#dedbcf';
 function Box({at,size,color=stone,rotation=[0,0,0]}:{at:V3;size:V3;color?:string;rotation?:V3}) {return <mesh position={at} rotation={rotation} castShadow receiveShadow><boxGeometry args={size}/>{[stone,'#a7bc9b','#c7bda5'].includes(color)?<PlasterMaterial color={color}/>:<meshStandardMaterial color={color} roughness={.46} metalness={.12}/>}</mesh>}
-function Sign({at,children,onClick,kind='small',rotation=[0,0,0]}:{at:V3;children:React.ReactNode;onClick?:()=>void;kind?:string;rotation?:V3}){const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame)},[]);if(!ready)return null;return <Html wrapperClass="spatial-anchor" position={at} rotation={rotation} occlude transform scale={kind==='welcome'?.65:kind.includes('exhibit-caption')?.45:kind==='plaque'?.5:kind==='screen'?.52:kind.startsWith('door')?.75:.65} distanceFactor={5} zIndexRange={[50,0]}><>{onClick?<button className={`spatial-sign ${kind}`} onClick={e=>{e.stopPropagation();onClick()}}>{children}</button>:<div className={`spatial-sign ${kind}`}>{children}</div>}</></Html>}
+function Sign({at,children,onClick,kind='small',rotation=[0,0,0]}:{at:V3;children:React.ReactNode;onClick?:()=>void;kind?:string;rotation?:V3}){const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame)},[]);if(!ready)return null;return <Html wrapperClass="spatial-anchor" position={at} rotation={rotation} occlude transform scale={kind==='welcome'?.65:kind.includes('exhibit-caption')?.45:kind==='plaque'?.5:kind==='phone'?.5:kind==='screen'?.52:kind.startsWith('door')?.75:.65} distanceFactor={5} zIndexRange={[50,0]}><>{onClick?<button className={`spatial-sign ${kind}`} onClick={e=>{e.stopPropagation();onClick()}}>{children}</button>:<div className={`spatial-sign ${kind}`}>{children}</div>}</></Html>}
 function Lamp({at,lit}:{at:V3;lit:boolean}) {
   const target=useMemo(()=>{const o=new THREE.Object3D();o.position.set(0,-5,0);return o},[]);
   return <group position={at}>
@@ -59,7 +60,23 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
     {active&&<Sign at={[x+1.25,.72,-7.4]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
   </group>;
 }
-function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>{p.onNavigate('workbench');p.onProject()}} onSystems={()=>{p.onNavigate('workbench');p.onCapstone()}} onExperiments={p.onInspect}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><Bench at={[-5.7,0,2.5]}/><Bench at={[5.7,0,2.5]}/>
+function SafetyGallery({p,arrived}:{p:Props;arrived:boolean}) {
+  const active=p.room==='safety'&&arrived;
+  return <group>
+    <RoundedBox args={[5.3,.85,1.25]} radius={.035} position={[0,.45,-13.25]} castShadow receiveShadow><PlasterMaterial color="#cbc7b9"/></RoundedBox>
+    <Box at={[0,.9,-13.25]} size={[5.4,.055,1.3]} color="#80785f"/>
+    <RoundedBox args={[1.65,3.4,.15]} radius={.12} position={[-1.25,2.65,-13.2]} castShadow receiveShadow><meshStandardMaterial color="#343b43" metalness={.55} roughness={.38}/></RoundedBox>
+    <Sign at={[-1.25,2.65,-13.1]} kind="phone" onClick={active?p.onSafety:()=>p.onNavigate('safety')}>
+      <img src="/exhibits/safety/home.png" alt="SafetyLocator original mobile app preview"/>
+    </Sign>
+    {p.room==='atrium'&&arrived&&<Sign at={[1.25,3.3,-12.6]} kind="door safety-door" onClick={()=>p.onNavigate('safety')}><small>03 · Senior capstone</small><strong>SafetyLocator <span>↗</span></strong></Sign>}
+    {active&&<>
+      <Sign at={[1.25,2.7,-12.6]} kind="small safety-caption" onClick={p.onSafety}><small>03 / NJIT SENIOR CAPSTONE</small><strong>SafetyLocator ↗</strong><span>Mobile safety · Quality assurance</span><em>Explore the project</em></Sign>
+      <Sign at={[1.25,1.5,-12.6]} kind="return" onClick={()=>p.onNavigate('atrium')}><span>← Return to atrium</span></Sign>
+    </>}
+  </group>;
+}
+function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><AtriumCanopy/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>{p.onNavigate('workbench');p.onProject()}} onSystems={()=>{p.onNavigate('workbench');p.onCapstone()}} onSafety={()=>p.onNavigate('safety')}/><SafetyGallery p={p} arrived={arrived}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><Bench at={[-5.7,0,2.5]}/><Bench at={[5.7,0,2.5]}/>
 {/* Suspended halo, mezzanine rails and gallery track lighting. */}
 <group position={[0,4.9,-2]}><mesh rotation={[Math.PI/2,0,0]} castShadow><torusGeometry args={[2.55,.045,12,128]}/><meshStandardMaterial color="#77694f" metalness={.75} roughness={.3}/></mesh><mesh position={[0,-.035,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[2.55,.012,8,128]}/><meshStandardMaterial color="#fff0d1" emissive="#ffdfac" emissiveIntensity={1.2}/></mesh></group>{[-2.1,2.1].map(x=><Box key={x} at={[x,5.5,-2]} size={[.018,1.2,.018]} color="#a2b3c8"/>)}{[-8.8,8.8].map(x=><group key={x}><Box at={[x,3.8,-8.5]} size={[1.6,.2,12]} color="#a9a99b"/><Box at={[x,4.7,-8.5]} size={[.035,.035,12]} color="#48554c"/>{[-13,-10,-7,-4].map(z=><Box key={z} at={[x,4.25,z]} size={[.035,.9,.035]} color="#48554c"/>)}</group>)}{[-6,0,6].map(x=><group key={x}><Box at={[x,5.5,-6]} size={[.06,.08,12]} color="#39443f"/>{[-10,-5,0].map(z=><Lamp key={z} at={[x,5.35,z]} lit={z===-5}/>)}</group>)}
 {/* Column-mounted information plaques leave the seating and circulation clear. */}

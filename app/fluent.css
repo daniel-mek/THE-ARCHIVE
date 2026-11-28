@@ -62,3 +62,20 @@ dialog:has(.project-ui){width:min(1100px,94vw);margin:auto}.ui-viewport iframe{h
 
 /* CSS 3D wrappers must clip without becoming focus-scroll containers. */
 .spatial-anchor { overflow:clip!important }
+
+.spatial-sign.phone { min-width:0;width:236px;padding:0;background:#12171b;border-radius:25px;overflow:hidden;box-shadow:0 0 0 5px #30373c }
+.spatial-sign.phone img { width:236px;height:510px;display:block;object-fit:contain }
+.spatial-sign.safety-door { background:#34464c;border-bottom-color:#88b2ba }
+.spatial-sign.safety-caption { background:#eef1e8;border-radius:4px;min-width:250px;padding:22px }
+.spatial-sign.safety-caption em { font-style:normal;font-size:11px;color:#437d65;margin-top:10px }
+.safety-study { display:grid;grid-template-columns:240px 1fr;gap:36px;align-items:center;margin:30px 0 }
+.safety-study figure { margin:0;padding:15px;border:1px solid #ccd8d0;border-radius:24px;background:#e4ebe5 }
+.safety-study img { display:block;width:100%;height:auto;border-radius:18px }
+.safety-study figcaption { font-size:10px;line-height:1.6;margin:14px 4px 0;color:#657262 }
+.safety-study h3 { font-size:25px;letter-spacing:-.5px;line-height:1.25 }
+.safety-study dl { font-size:12px;line-height:1.65;border-top:1px solid #d3dccb;padding-top:14px }
+.safety-study dt { margin-top:12px;color:#6b7866 }
+.safety-study dd { margin:3px 0;color:#344333 }
+dialog:has(.safety-study) { width:min(900px,94vw);margin:auto;background:#f7f9f2 }
+.direct .project-index>button:nth-child(3) { background:linear-gradient(140deg,#fff,#e1edec);border-top:3px solid #669a9c }
+@media(max-width:600px){.safety-study{grid-template-columns:1fr;gap:20px}.safety-study figure{width:220px;margin:auto}.direct footer nav{flex-wrap:wrap}}

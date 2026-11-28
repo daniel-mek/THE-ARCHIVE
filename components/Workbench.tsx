@@ -5,7 +5,7 @@ import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-type Props = { reduced:boolean; showLabels:boolean; showApproach:boolean; onApproach:()=>void; onProject:()=>void; onSystems:()=>void; onExperiments:()=>void };
+type Props = { reduced:boolean; showLabels:boolean; showApproach:boolean; onApproach:()=>void; onProject:()=>void; onSystems:()=>void; onSafety:()=>void };
 
 function makeOakTexture() {
   const canvas = document.createElement('canvas');
@@ -114,7 +114,7 @@ function Artifact({kind,at,label,onSelect,reduced,showLabel}:{kind:number;at:[nu
       </group>}
     </group>
     {ready&&showLabel&&<Html wrapperClass="spatial-anchor" position={[0,.04,.65]} transform rotation={[-.35,0,0]} scale={.38} distanceFactor={5} zIndexRange={[50,0]}>
-      <button className={`workbench-label artifact-${kind}`} onFocus={()=>setHover(true)} onBlur={()=>setHover(false)} onPointerEnter={()=>setHover(true)} onPointerLeave={()=>setHover(false)} onClick={onSelect}><small>0{kind+1} / {kind===0?'Project study':kind===1?'Team project':'Future collection'}</small><strong>{label} <span>↗</span></strong></button>
+      <button className={`workbench-label artifact-${kind}`} onFocus={()=>setHover(true)} onBlur={()=>setHover(false)} onPointerEnter={()=>setHover(true)} onPointerLeave={()=>setHover(false)} onClick={onSelect}><small>0{kind+1} / {kind===0?'Project study':kind===1?'Team project':'Senior capstone'}</small><strong>{label} <span>↗</span></strong></button>
     </Html>}
   </group>;
 }
@@ -144,6 +144,6 @@ export default function Workbench(p:Props){
   <mesh position={[0,1.255,0]} rotation={[Math.PI/2,0,0]} receiveShadow><torusGeometry args={[2.132,.009,8,128]}/><meshStandardMaterial color="#ad9062" metalness={.78} roughness={.34}/></mesh>
   <Artifact kind={0} at={[-1.15,1.28,-.1]} label="ApplyOS" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onProject}/>
   <Artifact kind={1} at={[0,1.28,-.55]} label="THIS IS MUSIC" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onSystems}/>
-  <Artifact kind={2} at={[1.15,1.28,-.1]} label="Experiments" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onExperiments}/>
+  <Artifact kind={2} at={[1.15,1.28,-.1]} label="SafetyLocator" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onSafety}/>
   {ready&&p.showApproach&&<Html wrapperClass="spatial-anchor" position={[0,.86,2.28]} transform scale={.5} distanceFactor={5} zIndexRange={[50,0]}><button className="workbench-label workbench-title" onClick={p.onApproach}><small>00 / The workbench</small><strong>Ideas taking shape <span>↗</span></strong></button></Html>}
 </group>}

@@ -35,7 +35,7 @@ test('travel durations are bounded and longer journeys get more time', () => {
 });
 
 test('gallery routes stay clear of atrium columns and partition walls', () => {
-  const stops = [[.8,2.15,7.8],[.35,4.1,3.3],[-5.5,2.1,-3.4],[5.4,2.1,-3.8]];
+  const stops = [[.8,2.15,7.8],[.35,4.1,3.3],[-5.5,2.1,-3.4],[5.4,2.1,-3.8],[.3,2.35,-8.2]];
   for (const from of stops) for (const to of stops) {
     const route = createCameraRoute(new Vector3(...from),new Vector3(...to));
     assert.ok(route.getPointAt(0).distanceTo(new Vector3(...from)) < 1e-8);
@@ -43,6 +43,7 @@ test('gallery routes stay clear of atrium columns and partition walls', () => {
     for (let i=0;i<=150;i++) {
       const point=route.getPointAt(i/150);
       assert.ok(point.toArray().every(Number.isFinite));
+      if (point.y < 2.8) assert.ok(Math.hypot(point.x, point.z + 2) > 2.45, 'route intersects the workbench');
       for (const sign of [-1,1]) {
         assert.ok(!(Math.abs(point.x-sign*3.4)<.48 && Math.abs(point.z+2)<.55), 'route intersects a front column');
         assert.ok(!(Math.abs(point.x-sign*3.8)<.35 && point.z < -3.3), 'route intersects a gallery partition');

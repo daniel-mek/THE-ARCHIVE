@@ -14,6 +14,7 @@ const views: Record<string, { position: V3; look: V3 }> = {
   atrium: { position: [.8, 2.15, 7.8], look: [0, 1.8, -3] },
   workbench: { position: [.35, 4.1, 3.3], look: [0, 1.25, -2] },
   jobscout: { position: [-5.5, 2.1, -3.4], look: [-6.2, 1.9, -10] },
+  safety: { position: [.3, 2.35, -8.2], look: [0, 2.45, -13] },
   systems: { position: [5.4, 2.1, -3.8], look: [6, 2, -11] },
 };
 
@@ -40,7 +41,7 @@ export default function CameraRig({ room, reduced, explore, onSettledChange }: {
       const view = views[room] || views.atrium;
       rig.destination.set(...view.position);
       rig.target.set(...view.look);
-      if (narrow && room !== 'jobscout' && room !== 'systems') rig.destination.z += 3.2;
+      if (narrow && room !== 'jobscout' && room !== 'systems' && room !== 'safety') rig.destination.z += 3.2;
       rig.matrix.lookAt(rig.destination, rig.target, UP);
       rig.toRotation.setFromRotationMatrix(rig.matrix);
       // Retarget from the visible camera, including drag/dolly, without a position snap.
