@@ -5,6 +5,7 @@ import CapstoneExhibit from '../../components/CapstoneExhibit';
 import SafetyExhibit from '../../components/SafetyExhibit';
 import ProjectUI from '../../components/ProjectUI';
 import { project } from '../../lib/content';
+import { ProfileBio, ProfileBackground, ProfileLinks, ResumeLinks } from '../../components/ProfileContent';
 import './overview.css';
 
 export const metadata: Metadata = {
@@ -43,9 +44,7 @@ export default function OverviewPage() {
       <section id="collection" className="overview-collection" aria-label="Expandable portfolio sections">
         <div className="overview-index-label"><span>COLLECTION INDEX</span><span>07 SECTIONS / OPEN TO EXPLORE</span></div>
         <CollectionSection number="01" title="Behind the collection" subtitle="About Daniel Mekhail" open>
-          <p className="large-copy">Software, systems, and the curiosity that connects them.</p>
-          <p>I’m Daniel Mekhail. The Archive brings together my software and systems projects, including ApplyOS, THIS IS MUSIC, and my senior capstone, SafetyLocator.</p>
-          <p>This is an evolving collection. Explore the original interfaces, the technology behind each project, and documented contributions below.</p>
+          <ProfileBio/>
         </CollectionSection>
         <CollectionSection number="02" title="ApplyOS" subtitle="Software & product / Job discovery and application tracking" tone="overview-applyos">
           <p className="eyebrow">EXHIBIT 001 / {project.category}</p>
@@ -60,17 +59,14 @@ export default function OverviewPage() {
         <CollectionSection number="04" title="SafetyLocator" subtitle="Senior capstone / Mobile safety, quality assurance & testing" tone="overview-safety">
           <SafetyExhibit titleId="overview-safety-title"/>
         </CollectionSection>
-        <CollectionSection number="05" title="Experience & education" subtitle="Background and documented contributions">
-          <h2>Learning through building.</h2>
-          <section className="case-section"><h3>NJIT / Senior capstone · Spring 2026</h3><p>SafetyLocator was Daniel’s IT491 team capstone. The capstone report credits him with test-case design and execution, peer testing feedback, and regression testing across project milestones.</p></section>
-          <p>Employment history, degree details, and dates will be added once confirmed.</p>
+        <CollectionSection number="05" title="Experience & education" subtitle="Merck · GSY Tax Group · NJIT · Technical skills">
+          <h2>Experience, applied.</h2><ProfileBackground/>
         </CollectionSection>
-        <CollectionSection number="06" title="Résumé" subtitle="Résumé availability">
-          <h2>The résumé.</h2><p>A verified résumé is not available in this collection yet. The project studies above include the currently documented work and contributions.</p>
+        <CollectionSection number="06" title="Résumé" subtitle="View or download the PDF">
+          <h2>The résumé.</h2><p>Experience, education, technical skills, and project contributions in one document. Download Daniel’s supplied résumé or open it in your browser.</p><ResumeLinks/>
         </CollectionSection>
         <CollectionSection number="07" title="Contact & links" subtitle="Find Daniel beyond the museum">
-          <h2>Continue the conversation.</h2><p>Explore Daniel’s repositories on GitHub. A preferred contact email and additional professional links will be added once confirmed.</p>
-          <a className="primary" href="https://github.com/daniel-mek" target="_blank" rel="noopener noreferrer">Daniel on GitHub <span aria-hidden="true">↗</span></a>
+          <h2>Continue the conversation.</h2><p>Based in Monroe Township, New Jersey. Get in touch by email, connect on LinkedIn, or explore my work on GitHub.</p><ProfileLinks/>
         </CollectionSection>
       </section>
       <div className="overview-end"><span>There’s more than one way to explore.</span><Link href="/">Step into the museum <span aria-hidden="true">↗</span></Link></div>

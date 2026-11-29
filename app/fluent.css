@@ -215,3 +215,9 @@ dialog:has(.theme-applyos),dialog:has(.theme-music) { background:#fafaf4 }
 @media(max-width:600px) { .museum-overview { left:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 14px }.museum-overview strong { font-size:14px }.museum-overview strong span { margin-left:8px } }
 @media(max-width:380px) { .museum-overview,.museum-about { padding:11px 10px;min-width:0 }.museum-overview strong,.museum-about strong { font-size:12px }.museum-about strong span { margin-left:8px }.museum-overview>span,.museum-about>span { font-size:8px } }
 @media(prefers-reduced-motion:reduce) { .museum-overview { transition:none } }
+
+.profile-links { display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;margin:24px 0;overflow-wrap:anywhere }
+.profile-links .primary { font-size:12px;min-height:44px }.profile-links .text-button { min-height:44px;display:inline-flex;align-items:center }
+.profile-list { padding-left:20px;color:#636f62;font-size:14px;line-height:1.8 }.profile-list li { margin:8px 0 }
+.profile-skills { display:grid;gap:20px;font-size:14px;line-height:1.8 }.profile-skills dt { font-weight:600;color:#354b3d }.profile-skills dd { margin:3px 0 0;color:#636f62 }
+.panel-body .profile-role { color:#354b3d;font-weight:500 }
