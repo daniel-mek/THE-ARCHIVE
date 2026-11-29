@@ -18,7 +18,7 @@ import GallerySeating from './GallerySeating';
 import { PendantHalo, TrackSpot } from './GalleryLighting';
 import { clamp, dragOffset, wheelDistance, type Exploration } from '../lib/camera-motion';
 
-type Props = { room:string; reduced:boolean; onNavigate:(room:string)=>void; onSafety:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onFail:()=>void };
+type Props = { room:string; reduced:boolean; guideWorkbench:boolean; onNavigate:(room:string)=>void; onSafety:()=>void; onProject:()=>void; onCapstone:()=>void; onDirectory:()=>void; onFail:()=>void };
 type V3=[number,number,number];
 const stone='#dedbcf';
 function Box({at,size,color=stone,rotation=[0,0,0]}:{at:V3;size:V3;color?:string;rotation?:V3}) {return <mesh position={at} rotation={rotation} castShadow receiveShadow><boxGeometry args={size}/>{[stone,'#a7bc9b','#c7bda5'].includes(color)?<PlasterMaterial color={color}/>:<meshStandardMaterial color={color} roughness={.46} metalness={.12}/>}</mesh>}
@@ -41,7 +41,8 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
     <Box at={[x,4.24,-4.2]} size={[4.2,.04,.06]} color={isJob?'#45ac8b':'#9a73df'}/>
     {showDoor&&<Sign at={[x,3.6,-4.18]} onClick={()=>p.onNavigate(room)} kind={isJob?'door applyos-door':'door music-door'}>
       <small>{isJob?'01 · Software & product':'02 · Music & systems'}</small>
-      <strong>{isJob?'ApplyOS':'THIS IS MUSIC'} <span>↗</span></strong>
+      <strong>{isJob?'ApplyOS':'THIS IS MUSIC'}</strong>
+      <span className="door-description">{isJob?'Job discovery & application tracking':'Music discovery & distributed systems'}</span><em>Explore project →</em>
     </Sign>}
     {(isJob||active)&&<group position={[x,1.3,-9.7]} onClick={e=>{if(e.delta<6){if(active){if(isJob)p.onProject();else p.onCapstone()}else p.onNavigate(room)}}}>
       <RoundedBox args={[2.8,.85,1.35]} radius={.04} position={[0,-.78,0]} castShadow receiveShadow><LimestoneMaterial color="#d8d2c0" roughness={.65} scale={1.5}/></RoundedBox>
@@ -61,7 +62,7 @@ function Gallery({side,p,arrived}:{side:-1|1;p:Props;arrived:boolean}) {
       <span>{isJob?'Job discovery, thoughtfully organized.':'Music discovery. Connected services.'}</span>
       <em>Explore the project</em>
     </Sign>}
-    {active&&<Sign at={[x+1.25,.72,-7.4]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
+
   </group>;
 }
 function SafetyGallery({p,arrived}:{p:Props;arrived:boolean}) {
@@ -75,22 +76,20 @@ function SafetyGallery({p,arrived}:{p:Props;arrived:boolean}) {
       <img src="/exhibits/safety/home.png" alt="SafetyLocator original mobile app preview"/>
     </Sign>
     </>}
-    {p.room==='atrium'&&arrived&&<Sign at={[1.25,3.3,-12.6]} kind="door safety-door" onClick={()=>p.onNavigate('safety')}><small>03 · Senior capstone</small><strong>SafetyLocator <span>↗</span></strong></Sign>}
+    {p.room==='atrium'&&arrived&&<Sign at={[1.25,3.3,-12.6]} kind="door safety-door" onClick={()=>p.onNavigate('safety')}><small>03 · Senior capstone</small><strong>SafetyLocator</strong><span className="door-description">Mobile safety · Senior capstone</span><em>Explore project →</em></Sign>}
     {active&&<>
       <Sign at={[1.25,2.7,-12.6]} kind="small safety-caption" onClick={p.onSafety}><small>03 / NJIT SENIOR CAPSTONE</small><strong>SafetyLocator ↗</strong><span>Mobile safety · Quality assurance</span><em>Explore the project</em></Sign>
-      <Sign at={[1.25,1.5,-12.6]} kind="return" onClick={()=>p.onNavigate('atrium')}><span>← Return to atrium</span></Sign>
+
     </>}
   </group>;
 }
-function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><AtriumCanopy/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>p.onNavigate('jobscout')} onSystems={()=>p.onNavigate('systems')} onSafety={()=>p.onNavigate('safety')}/><SafetyGallery p={p} arrived={arrived}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><GallerySeating at={[-5.7,0,2.5]}/><GallerySeating at={[5.7,0,2.5]}/>
+function Scene(p:Props&{explore:React.RefObject<Exploration>}){const [arrivedRoom,setArrivedRoom]=useState<string|null>(null);const arrived=arrivedRoom===p.room;return <><Daylight/><ArchitecturalShell/><AtriumCanopy/><ArchiveWall/><BotanicalPlanters/><GalleryArt side={-1}/><GalleryArt side={1}/><CameraRig room={p.room} reduced={p.reduced} explore={p.explore} onSettledChange={setArrivedRoom}/><Workbench reduced={p.reduced} guide={p.guideWorkbench} showLabels={p.room==='workbench'&&arrived} showApproach={p.room==='atrium'&&arrived} onApproach={()=>p.onNavigate('workbench')} onProject={()=>p.onNavigate('jobscout')} onSystems={()=>p.onNavigate('systems')} onSafety={()=>p.onNavigate('safety')}/><SafetyGallery p={p} arrived={arrived}/><Gallery side={-1} p={p} arrived={arrived}/><Gallery side={1} p={p} arrived={arrived}/><GallerySeating at={[-5.7,0,2.5]}/><GallerySeating at={[5.7,0,2.5]}/>
 {/* Suspended halo, mezzanine rails and gallery track lighting. */}
 <PendantHalo/>{[-8.8,8.8].map(x=><group key={x}><Box at={[x,3.8,-8.5]} size={[1.6,.2,12]} color="#a9a99b"/><Box at={[x,4.7,-8.5]} size={[.035,.035,12]} color="#48554c"/>{[-13,-10,-7,-4].map(z=><Box key={z} at={[x,4.25,z]} size={[.035,.9,.035]} color="#48554c"/>)}</group>)}{[-6,0,6].map(x=><group key={x}><Box at={[x,5.5,-6]} size={[.06,.08,12]} color="#39443f"/>{[-10,-5,0].map(z=><TrackSpot key={z} at={[x,5.35,z]} lit={z===-5}/>)}</group>)}
 {/* Column-mounted information plaques leave the seating and circulation clear. */}
 {p.room==='atrium'&&arrived&&<>
   <Sign at={[3.4,2.05,-1.59]} onClick={p.onDirectory} kind="plaque"><small>Visitor services</small><strong>Find your way ↗</strong><span>Directory · Direct access · Motion</span></Sign>
 </>}
-{p.room==='entrance'&&<Sign at={[0,2.45,3.8]} onClick={()=>p.onNavigate('atrium')} kind="welcome"><small>Daniel Mekhail · Digital museum</small><strong>The Archive<span className="welcome-period">.</span></strong><p>Step inside. Follow your curiosity.</p><em>Enter the collection ↗</em><span className="instructions">Drag to look around · Scroll to move closer</span></Sign>}{p.room==='atrium'&&arrived&&<Sign at={[-1,.8,4]} onClick={()=>p.onNavigate('entrance')} kind="return"><span>← Entrance</span></Sign>}
-{p.room==='workbench'&&arrived&&<Sign at={[0,.86,.28]} onClick={()=>p.onNavigate('atrium')} kind="return"><span>← Return to atrium</span></Sign>}
 {/* Warm metal inlays lead from the atrium into each gallery. */}
 {[-1,1].map(side=><group key={side}><Box at={[side*4,.025,-3.5]} size={[3,.012,.025]} color="#a49b76"/><Box at={[side*5.5,.025,-5.5]} size={[.025,.012,4]} color="#a49b76"/></group>)}
 <SceneFinish/></>}

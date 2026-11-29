@@ -5,7 +5,7 @@ import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-type Props = { reduced:boolean; showLabels:boolean; showApproach:boolean; onApproach:()=>void; onProject:()=>void; onSystems:()=>void; onSafety:()=>void };
+type Props = { reduced:boolean; guide:boolean; showLabels:boolean; showApproach:boolean; onApproach:()=>void; onProject:()=>void; onSystems:()=>void; onSafety:()=>void };
 
 function makeOakTexture() {
   const canvas = document.createElement('canvas');
@@ -94,7 +94,7 @@ function Artifact({kind,at,label,onSelect,reduced,showLabel}:{kind:number;at:[nu
     if(group.current)group.current.position.y=reduced?(hover?.22:0):THREE.MathUtils.damp(group.current.position.y,hover?.22:0,12,Math.min(dt,.05));
   });
   return <group position={at}>
-    <group ref={group} onPointerOver={e=>{e.stopPropagation();setHover(true)}} onPointerOut={()=>setHover(false)} onClick={e=>{e.stopPropagation();if(e.delta<6)onSelect()}}>
+    <group ref={group} onPointerOver={e=>{e.stopPropagation();setHover(true);document.body.style.cursor='pointer'}} onPointerOut={()=>{setHover(false);document.body.style.cursor='auto'}} onClick={e=>{e.stopPropagation();if(e.delta<6)onSelect()}}>
       {/* Broad invisible picking surface keeps small artifacts easy to select. */}
       <mesh position={[0,.38,0]}><boxGeometry args={[1.05,1.05,.8]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
       {kind===0?<group rotation={[-.12,0,0]}>
@@ -151,5 +151,5 @@ export default function Workbench(p:Props){
   <Artifact kind={0} at={[-1.15,1.28,-.1]} label="ApplyOS" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onProject}/>
   <Artifact kind={1} at={[0,1.28,-.55]} label="THIS IS MUSIC" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onSystems}/>
   <Artifact kind={2} at={[1.15,1.28,-.1]} label="SafetyLocator" reduced={p.reduced} showLabel={p.showLabels} onSelect={p.onSafety}/>
-  {ready&&p.showApproach&&<Html wrapperClass="spatial-anchor" position={[0,.86,2.28]} transform scale={.5} distanceFactor={5} zIndexRange={[50,0]}><button className="workbench-label workbench-title" onClick={p.onApproach}><small>00 / The workbench</small><strong>Ideas taking shape <span>↗</span></strong></button></Html>}
+  {ready&&p.showApproach&&<Html wrapperClass="spatial-anchor" position={[0,.86,2.28]} transform scale={.5} distanceFactor={5} zIndexRange={[50,0]}><button className={`workbench-label workbench-title ${p.guide?'workbench-guide':''}`} onClick={p.onApproach}><small>{p.guide?'START HERE':'00 / The workbench'}</small><strong>Explore the workbench <span>↗</span></strong><span className="workbench-help">Three objects. Three projects.</span></button></Html>}
 </group>}
