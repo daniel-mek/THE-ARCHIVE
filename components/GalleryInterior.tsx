@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { MetalMaterial, WoodMaterial } from './SurfaceMaterials';
+import { MetalMaterial, WoodMaterial, LimestoneMaterial } from './SurfaceMaterials';
 
 /** Shallow oak wall relief and a lit collection label give each gallery a considered interior. */
 export default function GalleryInterior({ side }: { side: -1 | 1 }) {
@@ -37,6 +37,10 @@ export default function GalleryInterior({ side }: { side: -1 | 1 }) {
   useEffect(() => () => { data.ribs.dispose(); data.label.dispose(); }, [data]);
 
   return <group position={[side * 6, 0, 0]}>
+    {/* Low stone skirting and a brass threshold finish the gallery edges. */}
+    {[-1,1].map(edge=><mesh key={`skirting-${edge}`} position={[edge*1.997,.10,-9]} receiveShadow><boxGeometry args={[.045,.18,9.5]}/><LimestoneMaterial color="#b8ae97" roughness={.65} scale={.65}/></mesh>)}
+    <mesh position={[0,.004,-4.35]} receiveShadow><boxGeometry args={[3.95,.008,.16]}/><MetalMaterial color="#b09a73" roughness={.4} metalness={.65}/></mesh>
+    <mesh position={[0,2.25,-13.72]} receiveShadow><boxGeometry args={[3.65,2.9,.045]}/><WoodMaterial color={side===-1?'#a3af96':'#afa18c'} roughness={.8} scale={.35}/></mesh>
     <mesh geometry={data.ribs} castShadow receiveShadow><WoodMaterial color="#bca784" scale={.7} roughness={.65}/></mesh>
     {[-1, 1].map(edge => <group key={edge}>
       <mesh position={[edge * 2.015, 1.65, -11.48]} receiveShadow><boxGeometry args={[.025, 2.8, 3.05]}/><MetalMaterial color="#727d6a" roughness={.6}/></mesh>

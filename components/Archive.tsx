@@ -15,6 +15,9 @@ useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)');setRed
 useEffect(()=>{if(!hydrated)return;const url=new URL(location.href);const projectKey=panel==='case'||panel==='inspect'?'applyos':panel==='capstone'?'capstone':panel==='safety'?'safety':null;if(projectKey)url.searchParams.set('project',projectKey);else url.searchParams.delete('project');if(direct)url.searchParams.set('view','direct');else url.searchParams.delete('view');history.replaceState(null,'',url)},[panel,direct,hydrated]);
 const panelOpen=Boolean(panel);
 useEffect(()=>{if(panelOpen){lastFocus.current=document.activeElement as HTMLElement;dialog.current?.showModal()}else {dialog.current?.close();if(lastFocus.current?.isConnected)lastFocus.current.focus({preventScroll:true})}},[panelOpen]);
+// Keep the page beneath a reading panel still; each new study starts at its title.
+useEffect(()=>{if(!panelOpen)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[panelOpen]);
+useEffect(()=>{if(panel)dialog.current?.scrollTo({top:0,behavior:'instant'})},[panel]);
 function navigate(next:string){setRoom(next);setDirect(false);setPanel(null);const url=new URL(location.href);url.searchParams.delete('view');history.replaceState(null,'',url)}
 function toggleDirect(){const next=!direct;setDirect(next);const url=new URL(location.href);if(next)url.searchParams.set('view','direct');else url.searchParams.delete('view');history.replaceState(null,'',url)}
 const flat=direct||failed;
