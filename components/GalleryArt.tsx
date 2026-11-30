@@ -104,11 +104,24 @@ function ArtworkCaption({ title, number }: { title: string; number: string }) {
 export default function GalleryArt({ side }: { side: -1 | 1 }) {
   const target = useMemo(() => new THREE.Object3D(), []);
   return <group position={[side * 9.69, 2.8, -.2]} rotation={[0, -side * Math.PI / 2, 0]}>
-    <RoundedBox args={[2.45, 3.35, .15]} radius={.035} castShadow receiveShadow>
-      <meshStandardMaterial color="#393f37" metalness={.5} roughness={.38} />
+    {/* A recessed mounting board and raised frame create a real shadow gap. */}
+    <RoundedBox args={[2.45, 3.35, .08]} radius={.018} position={[0, 0, -.015]} castShadow receiveShadow>
+      <meshStandardMaterial color="#2b312b" roughness={.7} />
     </RoundedBox>
-    <RoundedBox args={[2.25, 3.15, .08]} radius={.015} position={[0, 0, .1]} receiveShadow>
-      <PlasterMaterial color={side === -1 ? '#ded4bf' : '#bcbbaa'} scale={1.2} bumpScale={.01} roughness={.92} />
+    {([-1, 1] as const).map(edge => <group key={edge}>
+      <RoundedBox args={[.065, 3.35, .22]} radius={.009} smoothness={2} position={[edge * 1.2, 0, .075]} castShadow receiveShadow>
+        <meshStandardMaterial color="#4b5146" metalness={.65} roughness={.32} />
+      </RoundedBox>
+      <RoundedBox args={[2.34, .065, .22]} radius={.009} smoothness={2} position={[0, edge * 1.64, .075]} castShadow receiveShadow>
+        <meshStandardMaterial color="#4b5146" metalness={.65} roughness={.32} />
+      </RoundedBox>
+      <mesh position={[edge * 1.157, 0, .15]}>
+        <boxGeometry args={[.009, 3.2, .012]} />
+        <meshStandardMaterial color="#bca279" metalness={.75} roughness={.35} />
+      </mesh>
+    </group>)}
+    <RoundedBox args={[2.22, 3.12, .055]} radius={.012} position={[0, 0, .07]} castShadow receiveShadow>
+      <PlasterMaterial color={side === -1 ? '#e6ddc9' : '#c9c7b4'} scale={2} bumpScale={.008} roughness={.92} />
     </RoundedBox>
     {side === -1 ? <Continuum /> : <Counterform />}
     <ArtworkCaption title={side === -1 ? 'CONTINUUM' : 'COUNTERFORM'} number={side === -1 ? '01' : '02'} />

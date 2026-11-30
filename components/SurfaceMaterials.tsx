@@ -77,13 +77,14 @@ function createTextures(kind: SurfaceKind): TextureSet {
       if (kind === 'plaster') {
         // Broad overlapping trowel passes with a much quieter mineral grain.
         const trowel = noise(u + (middle - .5) * .035, v, 9, 7, seed + 4);
-        c = 234 + (cloud - .5) * 9 + (trowel - .5) * 7 + (grain - .5) * 5;
-        h = 128 + (trowel - .5) * 15 + (grain - .5) * 21 + (fine - .5) * 13;
+        c = 238 + (cloud - .5) * 5 + (trowel - .5) * 4 + (grain - .5) * 3;
+        h = 128 + (trowel - .5) * 10 + (grain - .5) * 16 + (fine - .5) * 9;
         r = 232 + (trowel - .5) * 24 + (grain - .5) * 12;
       } else if (kind === 'limestone') {
         const mineral = noise(u + (cloud - .5) * .08, v + (middle - .5) * .025, 28, 28, seed + 4);
         const sediment = noise(u, v, 5, 11, seed + 5);
-        c = 233 + (cloud - .5) * 13 + (sediment - .5) * 10 + (mineral - .5) * 13;
+        // Honed stone reads as a calm surface at room scale, with detail up close.
+        c = 240 + (cloud - .5) * 5 + (sediment - .5) * 6 + (mineral - .5) * 10;
         h = 129 + (middle - .5) * 18 + (mineral - .5) * 25 + (fine - .5) * 10;
         r = 211 + (cloud - .5) * 27 + (mineral - .5) * 30;
       } else if (kind === 'metal') {
@@ -92,10 +93,11 @@ function createTextures(kind: SurfaceKind): TextureSet {
         h = 128 + (grain - .5) * 14 + (fine - .5) * 15;
         r = 220 + (cloud - .5) * 20 + (grain - .5) * 25;
       } else {
-        const warp = (noise(u, v, 4, 5, seed + 4) - .5) * .06;
-        const fibers = noise(u, v + warp, 7, 144, seed + 5);
-        const growth = noise(u, v + warp, 3, 33, seed + 6);
-        c = 224 + (cloud - .5) * 16 + (growth - .5) * 35 + (fibers - .5) * 17;
+        // Run fibers along the slats/staves, rather than striping across their length.
+        const warp = (noise(u, v, 5, 4, seed + 4) - .5) * .045;
+        const fibers = noise(u + warp, v, 144, 7, seed + 5);
+        const growth = noise(u + warp, v, 33, 3, seed + 6);
+        c = 231 + (cloud - .5) * 9 + (growth - .5) * 24 + (fibers - .5) * 14;
         h = 128 + (growth - .5) * 12 + (fibers - .5) * 27 + (fine - .5) * 5;
         r = 219 + (growth - .5) * 19 + (fibers - .5) * 15;
       }

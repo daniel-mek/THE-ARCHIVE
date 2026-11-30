@@ -17,7 +17,7 @@ function StoneFloor() {
       for (let col = 0; col < 13; col++) {
         const slab = new RoundedBoxGeometry(2.39, .09, 2.79, 1, .006);
         slab.translate((col - 6) * 2.4 + (row % 2) * 1.2, -.052, (row - 8) * 2.8);
-        const tint = .95 + ((row * 17 + col * 7) % 13) * .004;
+        const tint = .97 + ((row * 17 + col * 7) % 13) * .002;
         const colors = new Float32Array(slab.getAttribute('position').count * 3);
         for (let i = 0; i < colors.length; i += 3) {
           colors[i] = tint;
@@ -39,7 +39,7 @@ function StoneFloor() {
       <meshStandardMaterial color="#b7ae9c" roughness={1} />
     </mesh>
     <mesh geometry={geometry} receiveShadow>
-      <LimestoneMaterial color="#e1d7c1" scale={.42} bumpScale={.014} roughness={.58} vertexColors />
+      <LimestoneMaterial color="#e4dac6" scale={.42} bumpScale={.011} roughness={.67} vertexColors />
     </mesh>
   </>;
 }

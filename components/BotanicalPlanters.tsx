@@ -81,7 +81,7 @@ function buildPlant(style: LeafStyle, seed: number) {
       const t = row / leafRows;
       // A raised midrib, cupped edges, and a falling tip keep the silhouette organic.
       const profile = Math.pow(Math.sin(Math.PI * t), style === 'broad' ? .62 : .7);
-      const centerZ = .08 * Math.sin(t * Math.PI) + .34 * t * t * t;
+      const centerZ = .08 * Math.sin(t * Math.PI) + (.28 + .1 * Math.sin(variation * 1.3)) * t * t * t;
       const y = length * (t - .15 * t * t * t * t);
       midrib.push(new THREE.Vector3(0, y, centerZ * length - .002).applyMatrix4(matrix));
       for (let column = 0; column <= leafColumns; column++) {
@@ -95,8 +95,8 @@ function buildPlant(style: LeafStyle, seed: number) {
         const ripple = Math.sin(t * 17 + variation) * .007 * edge * edge + across * Math.sin(t * 4 + variation) * .035;
         vertex.set(x, y, centerZ * length + cupping + ripple).applyMatrix4(matrix);
         positions.push(vertex.x, vertex.y, vertex.z);
-        leafColor.set(style === 'broad' ? '#5b864e' : '#62804a');
-        leafColor.offsetHSL(Math.sin(variation) * .018, Math.cos(variation * 1.7) * .06, .025 * Math.sin(t * Math.PI) - edge * .018 + Math.sin(variation * 2.8) * .045);
+        leafColor.set(style === 'broad' ? '#668c48' : '#70894f');
+        leafColor.offsetHSL(Math.sin(variation) * .025, Math.cos(variation * 1.7) * .07, .035 * Math.sin(t * Math.PI) - edge * .025 + Math.sin(variation * 2.8) * .055);
         colors.push(leafColor.r, leafColor.g, leafColor.b);
         uvs.push(column / leafColumns, t);
         if (row < leafRows && column < leafColumns) {
@@ -183,7 +183,7 @@ function Planter({ position, scale, rotation, style, ceramic, seed, leafTextures
       <meshStandardMaterial color={style === 'broad' ? '#627248' : '#686142'} roughness={.83} />
     </mesh>
     <mesh geometry={geometries.foliage} castShadow receiveShadow>
-      <meshPhysicalMaterial map={leafTextures.map} bumpMap={leafTextures.bump} bumpScale={.003} vertexColors side={THREE.DoubleSide} roughness={.5} clearcoat={.24} clearcoatRoughness={.38} sheen={.15} sheenColor="#a0b881" sheenRoughness={.8} />
+      <meshPhysicalMaterial map={leafTextures.map} bumpMap={leafTextures.bump} bumpScale={.004} vertexColors side={THREE.DoubleSide} roughness={.62} clearcoat={.12} clearcoatRoughness={.48} sheen={.3} sheenColor="#b5c88a" sheenRoughness={.7} />
     </mesh>
     <mesh geometry={geometries.midribs}>
       <meshStandardMaterial color="#6b8d56" roughness={.78} />
